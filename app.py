@@ -5,7 +5,10 @@ import sqlite3
 from datetime import date, timedelta
 from pathlib import Path
 
-# 1. CONFIGURACION DE LA PAGINA
+# =====================================================
+# 1. CONFIGURACION
+# =====================================================
+
 st.set_page_config(
     page_title="Tablero Administrativo",
     page_icon="📊",
@@ -16,16 +19,23 @@ BASE = Path(__file__).parent / "club.db"
 CUOTA = 10000
 HOY = date.today()
 MES = HOY.strftime("%Y-%m")
+
 MES_ANTERIOR = (
     HOY.replace(day=1) - timedelta(days=1)
 ).strftime("%Y-%m")
 
+
+# =====================================================
 # 2. BASE DE DATOS
+# =====================================================
+
 def conectar():
     return sqlite3.connect(BASE)
 
+
 def iniciar_base():
     with conectar() as con:
+
         con.execute("""
             CREATE TABLE IF NOT EXISTS socios (
                 id INTEGER PRIMARY KEY,
@@ -34,6 +44,7 @@ def iniciar_base():
                 estado TEXT NOT NULL
             )
         """)
+
         con.execute("""
             CREATE TABLE IF NOT EXISTS cuotas (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -45,6 +56,7 @@ def iniciar_base():
                 FOREIGN KEY(socio_id) REFERENCES socios(id)
             )
         """)
+
         con.execute("""
             CREATE TABLE IF NOT EXISTS pagos (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -55,28 +67,45 @@ def iniciar_base():
             )
         """)
 
+        # Agregar fecha de nacimiento a bases existentes
+        columnas = [
+            fila[1]
+            for fila in con.execute(
+                "PRAGMA table_info(socios)"
+            ).fetchall()
+        ]
+
+        if "fecha_nacimiento" not in columnas:
+            con.execute("""
+                ALTER TABLE socios
+                ADD COLUMN fecha_nacimiento TEXT
+            """)
+
+        # Datos de demostracion si la base esta vacia
         cantidad = con.execute(
             "SELECT COUNT(*) FROM socios"
         ).fetchone()[0]
 
         if cantidad == 0:
+
             socios_demo = [
-                (1, "Martina Lopez", "Voley", "Activo"),
-                (2, "Juan Perez", "Futbol", "Activo"),
-                (3, "Lucia Fernandez", "Basquet", "Activo"),
-                (4, "Tomas Gomez", "Futbol", "Activo"),
-                (5, "Camila Ruiz", "Voley", "Activo"),
-                (6, "Nicolas Diaz", "Basquet", "Activo"),
-                (7, "Sofia Martinez", "Natacion", "Activo"),
-                (8, "Mateo Garcia", "Futbol", "Activo"),
-                (9, "Valentina Torres", "Natacion", "Activo"),
-                (10, "Bruno Romero", "Voley", "Inactivo"),
+                (1, "Martina Lopez", "Voley", "Activo", "2002-05-12"),
+                (2, "Juan Perez", "Futbol", "Activo", "1995-08-20"),
+                (3, "Lucia Fernandez", "Basquet", "Activo", "1988-03-15"),
+                (4, "Tomas Gomez", "Futbol", "Activo", "2005-11-09"),
+                (5, "Camila Ruiz", "Voley", "Activo", "1999-06-24"),
+                (6, "Nicolas Diaz", "Basquet", "Activo", "1978-01-30"),
+                (7, "Sofia Martinez", "Natacion", "Activo", "1960-09-18"),
+                (8, "Mateo Garcia", "Futbol", "Activo", "2001-04-07"),
+                (9, "Valentina Torres", "Natacion", "Activo", "1992-12-02"),
+                (10, "Bruno Romero", "Voley", "Inactivo", "1985-07-14"),
             ]
 
-            con.executemany(
-                "INSERT OR IGNORE INTO socios (id, nombre, actividad, estado) VALUES (?, ?, ?, ?)",
-                socios_demo
-            )
+            con.executemany("""
+                INSERT INTO socios
+                (id, nombre, actividad, estado, fecha_nacimiento)
+                VALUES (?, ?, ?, ?, ?)
+            """, socios_demo)
 
             vencimiento_actual = (
                 HOY.replace(day=1) + timedelta(days=9)
@@ -100,7 +129,7 @@ def iniciar_base():
 
             for socio_id in [2, 4, 6]:
                 con.execute("""
-                    INSERT INTO cuotas
+                    INSERT OR IGNORE INTO cuotas
                     (socio_id, periodo, importe, vencimiento)
                     VALUES (?, ?, ?, ?)
                 """, (
@@ -108,7 +137,6 @@ def iniciar_base():
                     CUOTA, vencimiento_anterior
                 ))
 
-            # Pagos ficticios iniciales
             for socio_id in [1, 3, 5, 7, 9]:
                 cuota_id = con.execute("""
                     SELECT id FROM cuotas
@@ -121,34 +149,58 @@ def iniciar_base():
                     VALUES (?, ?, ?)
                 """, (cuota_id, HOY.isoformat(), CUOTA))
 
+
 iniciar_base()
 
-# Asegurar cuotas vencidas para la demostracion
-with conectar() as con:
-    for socio_id in [2, 4, 6]:
-        periodo = "2026-09"
-        vencimiento = (
-            date.fromisoformat(periodo + "-01")
-            + timedelta(days=9)
-        ).isoformat()
 
-        con.execute("""
-            INSERT OR IGNORE INTO cuotas
-            (socio_id, periodo, importe, vencimiento)
-            VALUES (?, ?, ?, ?)
-        """, (socio_id, periodo, CUOTA, vencimiento))
+# =====================================================
+# 3. FUNCIONES AUXILIARES
+# =====================================================
 
-# 3. CONSULTAS
 def consultar(sql, parametros=()):
     with conectar() as con:
         return pd.read_sql_query(
             sql, con, params=parametros
         )
 
+
 def dinero(numero):
     return "$" + f"{int(numero):,}".replace(",", ".")
 
-socios = consultar("SELECT * FROM socios ORDER BY nombre")
+
+def calcular_edad(fecha_nacimiento):
+    if pd.isna(fecha_nacimiento) or not fecha_nacimiento:
+        return None
+
+    nacimiento = date.fromisoformat(str(fecha_nacimiento))
+
+    edad = HOY.year - nacimiento.year
+
+    if (HOY.month, HOY.day) < (
+        nacimiento.month, nacimiento.day
+    ):
+        edad -= 1
+
+    return edad
+
+
+def cargar_socios():
+    datos = consultar(
+        "SELECT * FROM socios ORDER BY nombre"
+    )
+
+    datos["edad"] = datos["fecha_nacimiento"].apply(
+        calcular_edad
+    )
+
+    return datos
+
+
+# =====================================================
+# 4. CARGA DE DATOS
+# =====================================================
+
+socios = cargar_socios()
 
 cuotas = consultar("""
     SELECT
@@ -168,6 +220,7 @@ cuotas = consultar("""
 """)
 
 cuotas["pendiente"] = cuotas["pagado"].isna()
+
 cuotas["vencimiento_fecha"] = pd.to_datetime(
     cuotas["vencimiento"]
 ).dt.date
@@ -190,7 +243,11 @@ cuotas["estado"] = cuotas.apply(
     axis=1
 )
 
-# 4. ESTILO
+
+# =====================================================
+# 5. ESTILO VISUAL
+# =====================================================
+
 st.markdown("""
 <style>
 .stApp {
@@ -211,7 +268,11 @@ section[data-testid="stSidebar"] {
 </style>
 """, unsafe_allow_html=True)
 
-# 5. MENU
+
+# =====================================================
+# 6. MENU DE NAVEGACION
+# =====================================================
+
 st.sidebar.title("Gestion Administrativa")
 st.sidebar.caption("Proyecto Grupo F")
 st.sidebar.caption("Prototipo con datos ficticios")
@@ -227,13 +288,20 @@ pagina = st.sidebar.radio(
 )
 
 st.title("Tablero Administrativo")
+
 st.caption(
     "Socios, cuotas y actividades en una sola pantalla"
 )
+
 st.info("Demostracion educativa con datos ficticios.")
 
-# 6. INDICADORES
+
+# =====================================================
+# 7. INDICADORES GENERALES
+# =====================================================
+
 activos = socios[socios["estado"] == "Activo"]
+
 socios_activos = len(activos)
 
 cuotas_vencidas = int(cuotas["vencida"].sum())
@@ -241,28 +309,45 @@ cuotas_vencidas = int(cuotas["vencida"].sum())
 pagos_mes = cuotas[
     cuotas["fecha_pago"].fillna("").str.startswith(MES)
 ]
+
 recaudacion = int(pagos_mes["pagado"].sum())
 
 pendiente_mes = cuotas[
     (cuotas["periodo"] == MES)
     & cuotas["pendiente"]
 ]
+
 total_pendiente = int(pendiente_mes["importe"].sum())
+
+deuda_total = int(
+    cuotas.loc[cuotas["pendiente"], "importe"].sum()
+)
 
 inscriptos = len(activos)
 
-# VISTA 1: RESUMEN GENERAL
+socios_con_edad = socios.dropna(subset=["edad"]).copy()
+
+edad_promedio = (
+    round(socios_con_edad["edad"].mean(), 1)
+    if not socios_con_edad.empty else 0
+)
+
+
+# =====================================================
+# 8. RESUMEN GENERAL
+# =====================================================
+
 if pagina == "Resumen general":
+
     st.header("📊 Resumen general")
 
-    a, b, c, d, e = st.columns([1, 1, 1.5, 1.5, 1])
+    a, b, c, d, e = st.columns(5)
 
     a.metric("Socios activos", socios_activos)
     b.metric("Cuotas vencidas", cuotas_vencidas)
     c.metric("Recaudado este mes", dinero(recaudacion))
-    deuda_total = int(cuotas.loc[cuotas["pendiente"], "importe"].sum())
-    d.metric("Deuda total pendiente", dinero(deuda_total))
-    e.metric("Inscriptos", inscriptos)
+    d.metric("Deuda pendiente", dinero(deuda_total))
+    e.metric("Edad promedio", edad_promedio if edad_promedio else "Sin datos")
 
     st.divider()
 
@@ -270,32 +355,268 @@ if pagina == "Resumen general":
 
     with izquierda:
         st.subheader("Socios por actividad")
+
         conteo = activos["actividad"].value_counts()
-        st.bar_chart(conteo)
+
+        if not conteo.empty:
+            st.bar_chart(conteo)
+        else:
+            st.info("No hay socios activos.")
 
     with derecha:
         st.subheader("Estado de las cuotas")
+
         estados = cuotas["estado"].value_counts()
-        st.bar_chart(estados)
+
+        if not estados.empty:
+            st.bar_chart(estados)
+        else:
+            st.info("Todavia no hay cuotas registradas.")
+
+    # NUEVA ESTADISTICA: EDADES
+
+    st.divider()
+
+    st.header("📈 Estadisticas de edades")
+
+    if socios_con_edad.empty:
+
+        st.warning(
+            "Todavia no hay fechas de nacimiento cargadas."
+        )
+
+    else:
+
+        # Crear rangos de edades
+        rangos = [
+            0, 17, 25, 35, 45, 60, 120
+        ]
+
+        etiquetas = [
+            "0-17",
+            "18-25",
+            "26-35",
+            "36-45",
+            "46-60",
+            "Mas de 60"
+        ]
+
+        socios_con_edad["rango_edad"] = pd.cut(
+            socios_con_edad["edad"],
+            bins=rangos,
+            labels=etiquetas,
+            include_lowest=True
+        )
+
+        conteo_edades = (
+            socios_con_edad["rango_edad"]
+            .value_counts()
+            .reindex(etiquetas, fill_value=0)
+        )
+
+        izquierda, derecha = st.columns(2)
+
+        with izquierda:
+            st.subheader("Cantidad de socios por edad")
+
+            st.bar_chart(conteo_edades)
+
+        with derecha:
+            st.subheader("Distribucion porcentual")
+
+            porcentajes = (
+                conteo_edades / conteo_edades.sum() * 100
+            )
+
+            st.bar_chart(porcentajes)
+
+        st.metric(
+            "Socios con fecha de nacimiento registrada",
+            len(socios_con_edad)
+        )
+
+        st.caption(
+            "La estadistica se calcula utilizando la edad actual "
+            "de los socios registrados."
+        )
+
+    # DEUDAS VENCIDAS
+
+    st.divider()
 
     st.subheader("Deudas vencidas")
+
     vencidas = cuotas[cuotas["vencida"]].copy()
 
     if vencidas.empty:
+
         st.success("No hay cuotas vencidas.")
+
     else:
+
         st.dataframe(
             vencidas[
-                ["nombre", "periodo", "importe",
-                 "dias_atraso", "estado"]
+                [
+                    "nombre",
+                    "periodo",
+                    "importe",
+                    "dias_atraso",
+                    "estado"
+                ]
             ],
             hide_index=True,
             use_container_width=True
         )
 
-# VISTA 2: SOCIOS
+
+# =====================================================
+# 9. PADRON DE SOCIOS
+# =====================================================
+
 elif pagina == "Socios":
+
     st.header("👥 Padron de socios")
+
+    # REGISTRAR NUEVO SOCIO
+
+    with st.expander("➕ Registrar nuevo socio"):
+
+        with st.form("formulario_socio"):
+
+            nombre_nuevo = st.text_input("Nombre completo")
+
+            actividad_nueva = st.selectbox(
+                "Actividad",
+                ["Futbol", "Voley", "Basquet", "Natacion"]
+            )
+
+            nacimiento_nuevo = st.date_input(
+                "Fecha de nacimiento",
+                value=date(2000, 1, 1),
+                min_value=date(1900, 1, 1),
+                max_value=HOY
+            )
+
+            estado_nuevo = st.selectbox(
+                "Estado",
+                ["Activo", "Inactivo"]
+            )
+
+            guardar_socio = st.form_submit_button(
+                "Guardar socio"
+            )
+
+        if guardar_socio:
+
+            if not nombre_nuevo.strip():
+
+                st.error("Debes ingresar el nombre del socio.")
+
+            else:
+
+                with conectar() as con:
+
+                    cursor = con.execute("""
+                        INSERT INTO socios
+                        (nombre, actividad, estado, fecha_nacimiento)
+                        VALUES (?, ?, ?, ?)
+                    """, (
+                        nombre_nuevo.strip(),
+                        actividad_nueva,
+                        estado_nuevo,
+                        nacimiento_nuevo.isoformat()
+                    ))
+
+                    nuevo_id = cursor.lastrowid
+
+                    if estado_nuevo == "Activo":
+
+                        vencimiento = (
+                            HOY.replace(day=1)
+                            + timedelta(days=9)
+                        ).isoformat()
+
+                        con.execute("""
+                            INSERT OR IGNORE INTO cuotas
+                            (socio_id, periodo, importe, vencimiento)
+                            VALUES (?, ?, ?, ?)
+                        """, (
+                            nuevo_id,
+                            MES,
+                            CUOTA,
+                            vencimiento
+                        ))
+
+                st.success("Socio registrado correctamente.")
+
+                st.rerun()
+
+    # ACTUALIZAR FECHA DE NACIMIENTO
+
+    with st.expander("🎂 Actualizar fecha de nacimiento"):
+
+        if not socios.empty:
+
+            opciones_socios = dict(zip(
+                socios["nombre"] + " (ID " +
+                socios["id"].astype(str) + ")",
+                socios["id"]
+            ))
+
+            seleccionado = st.selectbox(
+                "Seleccionar socio",
+                list(opciones_socios.keys()),
+                key="socio_nacimiento"
+            )
+
+            socio_id = int(opciones_socios[seleccionado])
+
+            fecha_actual = socios.loc[
+                socios["id"] == socio_id,
+                "fecha_nacimiento"
+            ].iloc[0]
+
+            if pd.notna(fecha_actual) and fecha_actual:
+
+                fecha_inicial = date.fromisoformat(fecha_actual)
+
+            else:
+
+                fecha_inicial = date(2000, 1, 1)
+
+            with st.form("actualizar_nacimiento"):
+
+                nueva_fecha = st.date_input(
+                    "Fecha de nacimiento",
+                    value=fecha_inicial,
+                    min_value=date(1900, 1, 1),
+                    max_value=HOY
+                )
+
+                actualizar = st.form_submit_button(
+                    "Actualizar fecha"
+                )
+
+            if actualizar:
+
+                with conectar() as con:
+
+                    con.execute("""
+                        UPDATE socios
+                        SET fecha_nacimiento = ?
+                        WHERE id = ?
+                    """, (
+                        nueva_fecha.isoformat(),
+                        socio_id
+                    ))
+
+                st.success("Fecha de nacimiento actualizada.")
+
+                st.rerun()
+
+    st.divider()
+
+    # BUSQUEDA Y FILTROS
 
     busqueda = st.text_input(
         "Buscar socio por nombre"
@@ -318,18 +639,23 @@ elif pagina == "Socios":
     resultado = socios.copy()
 
     if busqueda:
+
         resultado = resultado[
             resultado["nombre"].str.contains(
-                busqueda, case=False, regex=False
+                busqueda,
+                case=False,
+                regex=False
             )
         ]
 
     if filtro_actividad != "Todas":
+
         resultado = resultado[
             resultado["actividad"] == filtro_actividad
         ]
 
     if filtro_estado != "Todos":
+
         resultado = resultado[
             resultado["estado"] == filtro_estado
         ]
@@ -349,8 +675,13 @@ elif pagina == "Socios":
         mime="text/csv"
     )
 
-# VISTA 3: CUOTAS
+
+# =====================================================
+# 10. CONTROL DE CUOTAS
+# =====================================================
+
 elif pagina == "Cuotas":
+
     st.header("💰 Control de cuotas")
 
     st.subheader("Consultar deudas")
@@ -363,27 +694,38 @@ elif pagina == "Cuotas":
     resultado = cuotas.copy()
 
     if estado_filtro != "Todas":
+
         resultado = resultado[
             resultado["estado"] == estado_filtro
         ]
 
     st.dataframe(
         resultado[
-            ["nombre", "actividad", "periodo",
-             "importe", "estado", "dias_atraso"]
+            [
+                "nombre",
+                "actividad",
+                "periodo",
+                "importe",
+                "estado",
+                "dias_atraso"
+            ]
         ],
         hide_index=True,
         use_container_width=True
     )
 
     st.divider()
+
     st.subheader("Registrar un pago")
 
     disponibles = cuotas[cuotas["pendiente"]].copy()
 
     if disponibles.empty:
+
         st.success("Todas las cuotas estan pagadas.")
+
     else:
+
         disponibles["etiqueta"] = disponibles.apply(
             lambda f: (
                 f"{f['nombre']} | {f['periodo']} | "
@@ -398,6 +740,7 @@ elif pagina == "Cuotas":
         ))
 
         with st.form("formulario_pago"):
+
             seleccion = st.selectbox(
                 "Seleccionar cuota pendiente",
                 list(opciones.keys())
@@ -414,6 +757,7 @@ elif pagina == "Cuotas":
             )
 
         if confirmar:
+
             cuota_id = int(opciones[seleccion])
 
             importe = int(
@@ -424,7 +768,9 @@ elif pagina == "Cuotas":
             )
 
             try:
+
                 with conectar() as con:
+
                     con.execute("""
                         INSERT INTO pagos
                         (cuota_id, fecha, importe)
@@ -438,14 +784,17 @@ elif pagina == "Cuotas":
                 st.success(
                     "Pago registrado correctamente."
                 )
+
                 st.rerun()
 
             except sqlite3.IntegrityError:
+
                 st.error(
                     "Esta cuota ya tiene un pago registrado."
                 )
 
     st.divider()
+
     st.subheader("Historial de pagos")
 
     historial = consultar("""
@@ -473,8 +822,13 @@ elif pagina == "Cuotas":
         mime="text/csv"
     )
 
-# VISTA 4: ACTIVIDADES
+
+# =====================================================
+# 11. ACTIVIDADES DEPORTIVAS
+# =====================================================
+
 elif pagina == "Actividades":
+
     st.header("⚽ Actividades deportivas")
 
     cupos = {
@@ -487,6 +841,7 @@ elif pagina == "Actividades":
     resumen = []
 
     for actividad, cupo in cupos.items():
+
         cantidad = len(
             activos[activos["actividad"] == actividad]
         )
@@ -507,6 +862,7 @@ elif pagina == "Actividades":
     )
 
     st.subheader("Inscriptos por deporte")
+
     st.bar_chart(
         tabla.set_index("Actividad")[
             ["Inscriptos", "Cupo"]
@@ -521,13 +877,19 @@ elif pagina == "Actividades":
     st.dataframe(
         activos[
             activos["actividad"] == actividad_elegida
-        ][["nombre", "actividad"]],
+        ][["nombre", "actividad", "edad"]],
         hide_index=True,
         use_container_width=True
     )
 
+
+# =====================================================
+# 12. PIE DE PAGINA
+# =====================================================
+
 st.divider()
+
 st.caption(
-    "Grupo F | Prototipo funcional educativo | "
-    "Datos ficticios"
+    "Grupo F | Tablero de gestion de socios, cuotas "
+    "y actividades | Prototipo educativo"
 )
