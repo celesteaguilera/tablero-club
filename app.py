@@ -1114,10 +1114,10 @@ elif pagina == "Actividades":
     st.caption("Participación y disponibilidad de cupos")
 
     cupos = {
-        "Fútbol": 20,
+        "Futbol": 20,
         "Voley": 15,
-        "Básquet": 15,
-        "Natación": 10
+        "Basquet": 15,
+        "Natacion": 10
     }
 
     resumen = []
