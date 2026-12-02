@@ -13,8 +13,8 @@ import streamlit as st
 # =====================================================
 
 st.set_page_config(
-    page_title="Club Deportivo Ejemplo | Tablero Administrativo",
-    page_icon="⚪",
+    page_title="Club Atlético Albiceleste | Tablero Administrativo",
+    page_icon="🩵",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -157,7 +157,6 @@ def iniciar_base():
         if "fecha_nacimiento" not in columnas:
             con.execute("ALTER TABLE socios ADD COLUMN fecha_nacimiento TEXT")
 
-        # Unifica nombres históricos con o sin tilde
         for variante, canonica in [
             ("Futbol", "Fútbol"),
             ("Basquet", "Básquet"),
@@ -465,12 +464,12 @@ div[data-testid="stMetric"] {
 }
 
 div[data-testid="stMetricValue"] {
-    color: #b5122b;
+    color: #2482c4;
     font-weight: 800;
 }
 
 .stButton button, .stDownloadButton button {
-    background: #b5122b;
+    background: #2482c4;
     color: white;
     border: none;
     border-radius: 9px;
@@ -478,7 +477,7 @@ div[data-testid="stMetricValue"] {
 }
 
 .stButton button:hover, .stDownloadButton button:hover {
-    background: #8f0e21;
+    background: #176399;
     color: white;
 }
 
@@ -486,20 +485,18 @@ hr {
     border-color: #dddddd;
 }
 
-.club-banner {
+.albiceleste-banner {
     width: 100%;
     min-height: 125px;
     border-radius: 15px;
-    border: 1px solid #dedede;
+    border: 1px solid #c2dcf0;
     background:
-        linear-gradient(
-            151deg,
-            #ffffff 0%,
-            #ffffff 39%,
-            #c8102e 39%,
-            #c8102e 55%,
-            #ffffff 55%,
-            #ffffff 100%
+        repeating-linear-gradient(
+            90deg,
+            #75bbee 0px,
+            #75bbee 54px,
+            #ffffff 54px,
+            #ffffff 108px
         );
     display: flex;
     align-items: center;
@@ -507,35 +504,40 @@ hr {
     padding: 22px 30px;
     box-sizing: border-box;
     margin-bottom: 18px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.06);
 }
 
-.club-shield {
+.albiceleste-shield {
     width: 72px;
     height: 84px;
     background: white;
-    border: 3px solid #c8102e;
+    border: 3px solid #2482c4;
     border-radius: 8px 8px 24px 24px;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #c8102e;
+    color: #176399;
     font-size: 20px;
     font-weight: 900;
-    transform: skew(-7deg);
     box-shadow: 0 2px 8px rgba(0,0,0,0.12);
 }
 
-.club-banner-title {
+.albiceleste-banner-box {
+    background: rgba(255, 255, 255, 0.92);
+    padding: 10px 18px;
+    border-radius: 10px;
+}
+
+.albiceleste-banner-title {
     color: #181818;
     text-align: right;
     font-size: clamp(19px, 3vw, 31px);
     font-weight: 900;
     letter-spacing: 1.5px;
-    text-shadow: 0 1px 1px white;
 }
 
-.club-banner-subtitle {
-    color: #333333;
+.albiceleste-banner-subtitle {
+    color: #2482c4;
     text-align: right;
     font-size: 12px;
     font-weight: 700;
@@ -544,7 +546,7 @@ hr {
 
 .welcome-panel {
     background: white;
-    border-left: 6px solid #c8102e;
+    border-left: 6px solid #2482c4;
     border-radius: 12px;
     padding: 24px;
     margin: 12px 0 20px 0;
@@ -553,7 +555,7 @@ hr {
 
 .welcome-panel h2 {
     margin-top: 0;
-    color: #b5122b;
+    color: #2482c4;
 }
 </style>
 """,
@@ -567,14 +569,14 @@ hr {
 
 st.markdown(
     """
-<div class="club-banner">
-    <div class="club-shield">CDE</div>
-    <div>
-        <div class="club-banner-title">
+<div class="albiceleste-banner">
+    <div class="albiceleste-shield">CAA</div>
+    <div class="albiceleste-banner-box">
+        <div class="albiceleste-banner-title">
             TABLERO ADMINISTRATIVO
         </div>
-        <div class="club-banner-subtitle">
-            CLUB DEPORTIVO EJEMPLO · PROYECTO ACADÉMICO (SIN VÍNCULO OFICIAL)
+        <div class="albiceleste-banner-subtitle">
+            CLUB ATLÉTICO ALBICELESTE · PROYECTO ACADÉMICO
         </div>
     </div>
 </div>
@@ -582,7 +584,7 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-st.sidebar.markdown("## ⚪ Club Deportivo Ejemplo")
+st.sidebar.markdown("## 🩵 Club Atlético Albiceleste")
 st.sidebar.caption("Sistema de gestión administrativa")
 st.sidebar.divider()
 
@@ -619,7 +621,7 @@ if pagina == "Inicio":
             controlar las cuotas, consultar las actividades deportivas
             y generar reportes de gestión.
         </p>
-        <p><b>Club Deportivo Ejemplo · Proyecto académico con datos ficticios</b></p>
+        <p><b>Club Atlético Albiceleste · Proyecto académico con datos ficticios</b></p>
     </div>
     """,
         unsafe_allow_html=True,
@@ -969,7 +971,7 @@ elif pagina == "Socios":
     else:
         st.dataframe(
             cumpleanios[
-                ["nombre", "actividad", "fecha_nacimiento", "edad que cumple"]
+                ["nombre", "actividad", "fecha", "edad que cumple"]
             ],
             hide_index=True,
             use_container_width=True,
@@ -1003,7 +1005,7 @@ elif pagina == "Socios":
     st.download_button(
         "📥 Descargar padrón CSV",
         resultado.to_csv(index=False).encode("utf-8-sig"),
-        file_name="socios_club.csv",
+        file_name="socios_albiceleste.csv",
         mime="text/csv",
     )
 
@@ -1086,7 +1088,7 @@ elif pagina == "Cuotas":
     st.download_button(
         "📥 Descargar historial CSV",
         historial.to_csv(index=False).encode("utf-8-sig"),
-        file_name="pagos_club.csv",
+        file_name="pagos_albiceleste.csv",
         mime="text/csv",
     )
 
@@ -1124,46 +1126,4 @@ elif pagina == "Actividades":
         tabla,
         x="Actividad",
         y="Inscriptos",
-        text="Inscriptos",
-        color="Actividad",
-        color_discrete_sequence=["#c8102e", "#333333", "#888888", "#bbbbbb"],
-    )
-    fig.update_layout(
-        showlegend=False,
-        paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(0,0,0,0)",
-        xaxis_title="Actividad",
-        yaxis_title="Cantidad de socios activos",
-    )
-    st.plotly_chart(fig, use_container_width=True)
-
-
-# =====================================================
-# 12. REPORTES
-# =====================================================
-
-elif pagina == "Reportes":
-    st.header("📄 Reportes y exportación")
-    st.caption("Descarga de información consolidada en CSV y Excel")
-
-    historial = obtener_historial_pagos()
-
-    a, b, c = st.columns(3)
-    a.metric("Socios en padrón", total_socios)
-    b.metric("Cuotas registradas", len(cuotas))
-    c.metric("Pagos registrados", len(historial))
-
-    st.divider()
-    st.subheader("Exportación completa en Excel (.xlsx)")
-
-    excel_bytes = exportar_excel(socios, cuotas, historial)
-    st.download_button(
-        "📊 Descargar reporte completo (Excel)",
-        data=excel_bytes,
-        file_name=f"reporte_club_{MES}.xlsx",
-        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-    )
-
-    st.divider()
-    st.subheader("Vista previa del historial de pagos")
-    st.dataframe(historial, hide_index=True, use_container_width=True)
+        text
