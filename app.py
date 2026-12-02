@@ -1126,4 +1126,46 @@ elif pagina == "Actividades":
         tabla,
         x="Actividad",
         y="Inscriptos",
-        text
+        text="Inscriptos",
+        color="Actividad",
+        color_discrete_sequence=["#c8102e", "#555555", "#999999", "#cccccc"],
+    )
+    fig.update_layout(
+        showlegend=False,
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        xaxis_title="Actividad",
+        yaxis_title="Cantidad de socios activos",
+    )
+    st.plotly_chart(fig, use_container_width=True)
+
+
+# =====================================================
+# 12. REPORTES
+# =====================================================
+
+elif pagina == "Reportes":
+    st.header("📄 Reportes y exportación")
+    st.caption("Descarga de información consolidada en CSV y Excel")
+
+    historial = obtener_historial_pagos()
+
+    a, b, c = st.columns(3)
+    a.metric("Socios en padrón", total_socios)
+    b.metric("Cuotas registradas", len(cuotas))
+    c.metric("Pagos registrados", len(historial))
+
+    st.divider()
+    st.subheader("Exportación completa en Excel (.xlsx)")
+
+    excel_bytes = exportar_excel(socios, cuotas, historial)
+    st.download_button(
+        "📊 Descargar reporte completo (Excel)",
+        data=excel_bytes,
+        file_name=f"reporte_albiceleste_{MES}.xlsx",
+        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    )
+
+    st.divider()
+    st.subheader("Vista previa del historial de pagos")
+    st.dataframe(historial, hide_index=True, use_container_width=True)
