@@ -1,94 +1,70 @@
+# 🩵 Tablero Administrativo — Club Atlético Albiceleste
 
-# 📊 Tablero de Gestión de Club
+[![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://tablero-club-ykbxorc4szqemuolvpqpbf.streamlit.app/)
 
-Sistema de gestión administrativa desarrollado con Python y Streamlit para organizar la información de socios, cuotas y actividades deportivas de un club.
+**Aplicación en vivo:** https://tablero-club-ykbxorc4szqemuolvpqpbf.streamlit.app/
+
+Sistema de gestión administrativa desarrollado con Python y Streamlit para organizar el padrón de socios, controlar cuotas y vencimientos, consultar cupos por actividad deportiva y exportar reportes en CSV y Excel.
+
+> **Nota académica:** Proyecto educativo desarrollado con fines de portfolio y demostración utilizando datos ficticios. No posee vínculo oficial con instituciones deportivas reales.
+
+## 📸 Capturas de pantalla
+
+> Subí tus capturas al repositorio (por ejemplo, en una carpeta `docs/` o `assets/`) y reemplazá las rutas de ejemplo.
+
+* **Resumen general:**
+  `![Resumen general](docs/resumen-general.png)`
+* **Distribución de edades:**
+  `![Distribución de edades](docs/distribucion-edades.png)`
+* **Estado de cuotas:**
+  `![Estado de cuotas](docs/estado-cuotas.png)`
 
 ## 🎯 Objetivo del proyecto
 
-El objetivo es facilitar el seguimiento de los socios, controlar los pagos de cuotas y visualizar información estadística que permita mejorar la toma de decisiones dentro de la institución.
+Facilitar el seguimiento administrativo de un club mediante una interfaz visual clara que permita registrar socios, controlar pagos y cuotas vencidas, analizar la composición etaria y la participación deportiva, y descargar información consolidada.
 
 ## ⚙️ Funcionalidades
 
-### 1. Resumen general
-- Cantidad de socios activos.
-- Cuotas vencidas.
-- Recaudación mensual.
-- Deuda pendiente.
-- Edad promedio de los socios.
-- Gráficos estadísticos.
+### 1. Inicio y resumen general
+- Indicadores principales: total de socios, socios activos e inactivos, cuotas pendientes y vencidas, recaudación mensual y deuda total.
+- Cumpleaños del mes con cálculo de edad y formato en español.
+- Gráficos interactivos con Plotly: socios activos por actividad, estado de cuotas, distribución por rangos de edad y evolución de ingresos.
+- Listado de deudas vencidas con días de atraso.
 
 ### 2. Gestión de socios
-- Registro de nuevos socios.
-- Nombre y apellido.
-- Actividad deportiva.
-- Estado del socio.
-- Fecha de nacimiento.
-- Cálculo automático de edad.
-- Búsqueda y filtros.
+- Alta de nuevos socios con nombre, actividad deportiva, fecha de nacimiento y estado (`Activo` / `Inactivo`).
+- Actualización de fecha de nacimiento y cálculo automático de edad.
+- Búsqueda por nombre y filtros por actividad y estado.
 - Exportación del padrón a CSV.
 
-### 3. Estadísticas de edades
-- Distribución de socios por rangos de edad.
-- Cantidad de socios por grupo etario.
-- Distribución porcentual.
-- Edad promedio.
+### 3. Control de cuotas y pagos
+- Consulta de cuotas filtradas por estado (`Pagada`, `Pendiente`, `Vencida`) y días de atraso.
+- Generación de cuotas mensuales para socios activos.
+- Registro de pagos con validación de duplicados en base de datos y actualización del historial de pagos.
+- Descarga del historial de pagos en CSV.
 
-### 4. Control de cuotas
-- Consulta de cuotas.
-- Identificación de pagos pendientes.
-- Detección de cuotas vencidas.
-- Registro de pagos.
-- Historial de pagos.
-- Exportación de información.
-
-### 5. Actividades deportivas
-- Cantidad de inscriptos por actividad.
-- Control de cupos.
-- Cantidad de lugares disponibles.
-- Gráficos comparativos.
+### 4. Actividades deportivas y reportes
+- Tabla y gráfico de inscriptos, cupos máximos y lugares disponibles por actividad (`Fútbol`, `Voley`, `Básquet`, `Natación`).
+- Exportación consolidada de socios, cuotas y pagos a Excel (`.xlsx`).
 
 ## 🛠️ Tecnologías utilizadas
 
-- Python
-- Streamlit
-- Pandas
-- SQLite
+- **Python** (versión de referencia: Python 3.11+)
+- **Streamlit** — interfaz web interactiva
+- **Pandas** — procesamiento, filtros y agregaciones tabulares
+- **Plotly Express** — gráficos interactivos
+- **SQLite** — persistencia local de socios, cuotas y pagos
+- **openpyxl** — generación de archivos Excel (`.xlsx`)
+- **pytest** — pruebas unitarias de funciones de cálculo y reglas de negocio
 
 ## 📁 Estructura del proyecto
 
 ```text
 tablero-club/
-│
 ├── app.py
+├── tests/
+│   └── test_calculos.py
+├── .gitignore
 ├── requirements.txt
 └── README.md
-```
-
-## 🚀 Instalación
-
-Instalar las dependencias:
-
-```bash
-pip install -r requirements.txt
-```
-
-Ejecutar la aplicación:
-
-```bash
-streamlit run app.py
-```
-
-## 📈 Importancia de los datos estadísticos
-
-La incorporación de fechas de nacimiento permite analizar la composición etaria de los socios.
-
-Esta información puede utilizarse para identificar los grupos de edad predominantes y planificar actividades, recursos e instalaciones de acuerdo con las necesidades de los integrantes del club.
-
-Los gráficos de actividades y cuotas también permiten analizar la participación deportiva y la situación financiera de la institución.
-
-## 👥 Proyecto académico
-
-Desarrollado por Grupo F.
-
-Proyecto educativo de gestión y análisis de datos.
 
