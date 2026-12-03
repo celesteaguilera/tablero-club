@@ -1,4 +1,4 @@
-# 🩵 Tablero Administrativo — Club Atlético Slytherin
+#  Tablero Administrativo — Club Atlético Slytherin
 
 [![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://tablero-club-ykbxorc4szqemuolvpqpbf.streamlit.app/)
 
@@ -8,7 +8,7 @@ Sistema de gestión administrativa desarrollado con Python y Streamlit para orga
 
 > **Nota académica:** Proyecto educativo desarrollado con fines de portfolio y demostración utilizando datos ficticios. No posee vínculo oficial con instituciones deportivas reales.
 
-## 📸 Capturas de pantalla
+##  Capturas de pantalla
 
 * **Resumen general:**
  ![Resumen general](resumen.png)
@@ -17,11 +17,11 @@ Sistema de gestión administrativa desarrollado con Python y Streamlit para orga
 * **Socios activos por actividad y Estado de cuotas:**
 ![Estado de cuotas](graficos.png)
 
-## 🎯 Objetivo del proyecto
+##  Objetivo del proyecto
 
 Facilitar el seguimiento administrativo de un club mediante una interfaz visual clara que permita registrar socios, controlar pagos y cuotas vencidas, analizar la composición etaria y la participación deportiva, y descargar información consolidada.
 
-## ⚙️ Funcionalidades
+##  Funcionalidades
 
 ### 1. Inicio y resumen general
 - Indicadores principales: total de socios, socios activos e inactivos, cuotas pendientes y vencidas, recaudación mensual y deuda total.
@@ -55,7 +55,7 @@ Facilitar el seguimiento administrativo de un club mediante una interfaz visual 
 - **openpyxl** — generación de archivos Excel (`.xlsx`)
 - **pytest** — pruebas unitarias de funciones de cálculo y reglas de negocio
 
-## 📁 Estructura del proyecto
+##  Estructura del proyecto
 
 ```text
 tablero-club/
