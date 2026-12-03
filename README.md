@@ -1,4 +1,4 @@
-# 🩵 Tablero Administrativo — Club Atlético Albiceleste
+# 🩵 Tablero Administrativo — Club Atlético Slytherin
 
 [![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://tablero-club-ykbxorc4szqemuolvpqpbf.streamlit.app/)
 
@@ -42,7 +42,7 @@ Facilitar el seguimiento administrativo de un club mediante una interfaz visual 
 - Descarga del historial de pagos en CSV.
 
 ### 4. Actividades deportivas y reportes
-- Tabla y gráfico de inscriptos, cupos máximos y lugares disponibles por actividad (`Fútbol`, `Voley`, `Básquet`, `Natación`).
+- Tabla y gráfico de inscriptos, cupos máximos y lugares disponibles por actividad (`Fútbol`, `Voley`, `Quidditch`, `Natación`).
 - Exportación consolidada de socios, cuotas y pagos a Excel (`.xlsx`).
 
 ## 🛠️ Tecnologías utilizadas
