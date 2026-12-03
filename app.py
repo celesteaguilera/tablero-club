@@ -49,26 +49,26 @@ MESES_ES = {
 }
 
 SOCIOS_DEMO = [
-    ("Martina Lopez", "Voley", "Activo", "2002-05-12"),
-    ("Juan Perez", "Fútbol", "Activo", "1995-08-20"),
-    ("Lucia Fernandez", "Quidditch", "Activo", "1988-03-15"),
-    ("Tomas Gomez", "Fútbol", "Activo", "2005-11-09"),
-    ("Camila Ruiz", "Voley", "Activo", "1999-06-24"),
-    ("Nicolas Diaz", "Quidditch", "Activo", "1978-01-30"),
-    ("Sofia Martinez", "Natación", "Activo", "1960-09-18"),
-    ("Mateo Garcia", "Fútbol", "Activo", "2001-04-07"),
-    ("Valentina Torres", "Natación", "Activo", "1992-12-02"),
-    ("Bruno Romero", "Voley", "Inactivo", "1985-07-14"),
-    ("Agustina Silva", "Fútbol", "Activo", "2004-02-11"),
-    ("Facundo Castro", "Quidditch", "Activo", "1990-06-19"),
-    ("Julieta Molina", "Voley", "Activo", "1998-10-25"),
-    ("Santiago Herrera", "Fútbol", "Activo", "1972-03-08"),
-    ("Florencia Rojas", "Natación", "Activo", "2007-07-16"),
-    ("Lucas Medina", "Quidditch", "Activo", "1982-12-05"),
-    ("Micaela Acosta", "Voley", "Activo", "1965-04-21"),
-    ("Benjamin Ortiz", "Fútbol", "Activo", "2010-09-13"),
-    ("Carolina Vega", "Natación", "Activo", "1975-01-27"),
-    ("Franco Benitez", "Quidditch", "Activo", "1993-11-30"),
+    ("Tom Riddle", "Quidditch", "Activo", "2002-05-12"),
+    ("Draco Malfoy", "Quidditch", "Activo", "1995-12-05"),
+    ("Severus Snape", "Fútbol", "Activo", "1988-03-15"),
+    ("Bellatrix Lestrange", "Voley", "Activo", "2005-12-18"),
+    ("Lucius Malfoy", "Quidditch", "Activo", "1999-06-24"),
+    ("Narcissa Malfoy", "Natación", "Activo", "1978-01-30"),
+    ("Regulus Black", "Quidditch", "Activo", "1960-09-18"),
+    ("Horace Slughorn", "Fútbol", "Activo", "2001-04-07"),
+    ("Phineas Nigellus Black", "Natación", "Activo", "1992-07-02"),
+    ("Salazar Slytherin", "Quidditch", "Inactivo", "1985-07-14"),
+    ("Andromeda Tonks", "Voley", "Activo", "2004-02-11"),
+    ("Merlin", "Quidditch", "Activo", "1990-06-19"),
+    ("Blaise Zabini", "Quidditch", "Activo", "1998-10-25"),
+    ("Pansy Parkinson", "Voley", "Activo", "1972-03-08"),
+    ("Theodore Nott", "Fútbol", "Activo", "2007-07-16"),
+    ("Vincent Crabbe", "Fútbol", "Activo", "1982-05-05"),
+    ("Gregory Goyle", "Quidditch", "Activo", "1965-04-21"),
+    ("Millicent Bulstrode", "Voley", "Activo", "2010-09-13"),
+    ("Marcus Flint", "Quidditch", "Activo", "1975-01-27"),
+    ("Evan Rosier", "Natación", "Activo", "1993-11-30"),
 ]
 
 
@@ -210,7 +210,7 @@ def iniciar_base():
 
         generar_cuotas_periodo(con, MES, CUOTA, vencimiento_actual)
 
-        for nombre in ["Juan Perez", "Tomas Gomez", "Nicolas Diaz"]:
+        for nombre in ["Tom Riddle", "Draco Malfoy", "Marcus Flint"]:
             socio = con.execute(
                 "SELECT id FROM socios WHERE nombre = ?",
                 (nombre,),
@@ -225,11 +225,11 @@ def iniciar_base():
                 )
 
         for nombre in [
-            "Martina Lopez",
-            "Lucia Fernandez",
-            "Camila Ruiz",
-            "Sofia Martinez",
-            "Valentina Torres",
+            "Severus Snape",
+            "Narcissa Malfoy",
+            "Horace Slughorn",
+            "Blaise Zabini",
+            "Pansy Parkinson",
         ]:
             socio = con.execute(
                 "SELECT id FROM socios WHERE nombre = ?",
