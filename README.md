@@ -14,7 +14,7 @@ Sistema de gestión administrativa desarrollado con Python y Streamlit para orga
  ![Resumen general](resumen.png)
 * **Distribución de edades:**
  ![Distribución de edades](edades.png)
-* **Estado de cuotas:**
+* **Socios activos por actividad y Estado de cuotas:**
 ![Estado de cuotas](graficos.png)
 
 ## 🎯 Objetivo del proyecto
