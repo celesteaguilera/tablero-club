@@ -66,3 +66,13 @@ tablero-club/
 ├── requirements.txt
 └── README.md
 
+
+## 👥 Equipo y aportes
+
+Proyecto académico realizado en equipo (sin vínculo oficial con clubes reales):
+
+* **Celeste Aguilera**
+* **Amalia Decima**
+* **Brisa Galarza**
+* **Micaela Saavedra**
+
