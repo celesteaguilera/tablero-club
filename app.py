@@ -591,4 +591,578 @@ st.markdown(
 
 st.sidebar.markdown("## 🐍 Club Atlético Slytherin")
 st.sidebar.caption("Sistema de gestión administrativa")
-st.sidebar.
+st.sidebar.divider()
+
+pagina = st.sidebar.radio(
+    "MENÚ PRINCIPAL",
+    [
+        "Inicio",
+        "Resumen general",
+        "Socios",
+        "Cuotas",
+        "Actividades",
+        "Reportes",
+    ],
+)
+
+st.sidebar.divider()
+st.sidebar.caption("Proyecto académico · Datos ficticios de demostración")
+
+st.title("Tablero Administrativo")
+st.caption("Gestión de socios, cuotas, actividades y reportes del club")
+
+
+# =====================================================
+# 7. INICIO / BIENVENIDA
+# =====================================================
+
+if pagina == "Inicio":
+    st.markdown(
+        """
+    <div class="welcome-panel">
+        <h2>¡Bienvenido al sistema administrativo!</h2>
+        <p>
+            Este tablero permite organizar la información de los socios,
+            controlar las cuotas, consultar las actividades deportivas
+            y generar reportes de gestión.
+        </p>
+        <p><b>Club Atlético Slytherin · Proyecto académico con datos ficticios</b></p>
+    </div>
+    """,
+        unsafe_allow_html=True,
+    )
+
+    st.subheader("Resumen del club")
+    a, b, c, d = st.columns(4)
+    a.metric("Total de socios", total_socios)
+    b.metric("Socios activos", socios_activos)
+    c.metric("Cuotas pendientes", cuotas_pendientes)
+    d.metric("Recaudación del mes", dinero(recaudacion))
+
+    st.divider()
+    st.subheader(f"🎂 Cumpleaños de {MESES_ES[HOY.month]}")
+
+    cumpleanios = obtener_cumpleanios_mes(socios, HOY)
+    if cumpleanios.empty:
+        st.info("No hay cumpleaños registrados para este mes.")
+    else:
+        st.dataframe(
+            cumpleanios[["nombre", "actividad", "fecha", "edad que cumple"]],
+            hide_index=True,
+            use_container_width=True,
+        )
+
+    st.divider()
+    st.subheader("Accesos rápidos")
+    st.write(
+        "Usá el menú lateral para ingresar al padrón de socios, "
+        "registrar pagos, consultar estadísticas o descargar informes."
+    )
+
+
+# =====================================================
+# 8. RESUMEN GENERAL
+# =====================================================
+
+elif pagina == "Resumen general":
+    st.header("📊 Resumen general")
+    st.caption("Indicadores principales de la institución")
+
+    a, b, c, d = st.columns(4)
+    a.metric("👥 Total de socios", total_socios)
+    b.metric("✅ Socios activos", socios_activos)
+    c.metric("⚠️ Cuotas vencidas", cuotas_vencidas)
+    d.metric("💰 Recaudación mensual", dinero(recaudacion))
+
+    a, b, c = st.columns(3)
+    a.metric("Socios inactivos", socios_inactivos)
+    b.metric("Cuotas pendientes", cuotas_pendientes)
+    c.metric("Deuda total", dinero(deuda_total))
+
+    st.divider()
+    st.header("📈 Estadísticas del club")
+
+    izquierda, derecha = st.columns(2)
+
+    with izquierda:
+        st.subheader("Socios activos por actividad")
+        actividad_data = (
+            activos["actividad"]
+            .value_counts()
+            .rename_axis("Actividad")
+            .reset_index(name="Cantidad")
+            if not activos.empty
+            else pd.DataFrame(columns=["Actividad", "Cantidad"])
+        )
+
+        if not actividad_data.empty:
+            fig = px.pie(
+                actividad_data,
+                names="Actividad",
+                values="Cantidad",
+                hole=0.48,
+                color_discrete_sequence=[
+                    "#c8102e",
+                    "#333333",
+                    "#888888",
+                    "#bbbbbb",
+                ],
+            )
+            fig.update_traces(textposition="inside", textinfo="percent+label")
+            fig.update_layout(
+                margin=dict(t=15, b=15, l=5, r=5),
+                paper_bgcolor="rgba(0,0,0,0)",
+            )
+            st.plotly_chart(fig, use_container_width=True)
+        else:
+            st.info("No hay socios activos.")
+
+    with derecha:
+        st.subheader("Estado de las cuotas")
+        if not cuotas.empty:
+            estados_data = (
+                cuotas["estado"]
+                .value_counts()
+                .rename_axis("Estado")
+                .reset_index(name="Cantidad")
+            )
+            fig = px.pie(
+                estados_data,
+                names="Estado",
+                values="Cantidad",
+                hole=0.48,
+                color="Estado",
+                color_discrete_map={
+                    "Pagada": "#369b70",
+                    "Pendiente": "#e7ad3e",
+                    "Vencida": "#c8102e",
+                },
+            )
+            fig.update_traces(textposition="inside", textinfo="percent+label")
+            fig.update_layout(
+                margin=dict(t=15, b=15, l=5, r=5),
+                paper_bgcolor="rgba(0,0,0,0)",
+            )
+            st.plotly_chart(fig, use_container_width=True)
+        else:
+            st.info("No hay cuotas registradas.")
+
+    st.divider()
+    st.header("🎂 Distribución de edades")
+
+    if not socios_con_edad.empty:
+        edades = socios_con_edad.copy()
+        edades["rango_edad"] = pd.cut(
+            edades["edad"],
+            bins=[-1, 17, 30, 50, 120],
+            labels=[
+                "0 a 17 años",
+                "18 a 30 años",
+                "31 a 50 años",
+                "Más de 50 años",
+            ],
+        )
+
+        orden = [
+            "0 a 17 años",
+            "18 a 30 años",
+            "31 a 50 años",
+            "Más de 50 años",
+        ]
+
+        conteo = (
+            edades["rango_edad"]
+            .value_counts()
+            .reindex(orden, fill_value=0)
+            .rename_axis("Rango de edad")
+            .reset_index(name="Cantidad")
+        )
+
+        izquierda, derecha = st.columns(2)
+
+        with izquierda:
+            fig = px.bar(
+                conteo,
+                x="Rango de edad",
+                y="Cantidad",
+                text="Cantidad",
+                color="Rango de edad",
+                color_discrete_sequence=[
+                    "#c8102e",
+                    "#555555",
+                    "#999999",
+                    "#cccccc",
+                ],
+            )
+            fig.update_layout(
+                showlegend=False,
+                paper_bgcolor="rgba(0,0,0,0)",
+                plot_bgcolor="rgba(0,0,0,0)",
+                xaxis_title="Rango de edad",
+                yaxis_title="Cantidad de socios",
+            )
+            st.plotly_chart(fig, use_container_width=True)
+
+        with derecha:
+            st.metric("Edad promedio", f"{edad_promedio} años")
+            st.metric("Socios con fecha registrada", len(socios_con_edad))
+            st.metric(
+                "Socio de mayor edad",
+                f"{int(socios_con_edad['edad'].max())} años",
+            )
+            st.metric(
+                "Socio de menor edad",
+                f"{int(socios_con_edad['edad'].min())} años",
+            )
+
+        with st.expander("Ver detalle de edades"):
+            st.dataframe(
+                socios_con_edad[
+                    ["nombre", "fecha_nacimiento", "edad", "actividad"]
+                ],
+                hide_index=True,
+                use_container_width=True,
+            )
+    else:
+        st.warning("Todavía no hay fechas de nacimiento cargadas.")
+
+    st.divider()
+    st.header("💰 Evolución de ingresos")
+
+    ingresos = consultar(
+        """
+        SELECT
+            substr(fecha, 1, 7) AS mes,
+            SUM(importe) AS total
+        FROM pagos
+        GROUP BY substr(fecha, 1, 7)
+        ORDER BY mes
+        """
+    )
+
+    if not ingresos.empty:
+        ingresos["mes_dt"] = pd.to_datetime(ingresos["mes"] + "-01")
+        fig = px.line(
+            ingresos,
+            x="mes_dt",
+            y="total",
+            markers=True,
+            labels={"mes_dt": "Mes", "total": "Ingresos"},
+        )
+        fig.update_traces(
+            line=dict(color="#c8102e", width=3),
+            marker=dict(size=9),
+        )
+        fig.update_layout(
+            paper_bgcolor="rgba(0,0,0,0)",
+            plot_bgcolor="rgba(0,0,0,0)",
+            yaxis_title="Ingresos ($)",
+        )
+        st.plotly_chart(fig, use_container_width=True)
+    else:
+        st.info("Todavía no hay ingresos registrados.")
+
+    st.divider()
+    st.subheader("⚠️ Deudas vencidas")
+
+    vencidas = cuotas[cuotas["vencida"]] if not cuotas.empty else cuotas
+
+    if vencidas.empty:
+        st.success("No hay cuotas vencidas.")
+    else:
+        st.dataframe(
+            vencidas[["nombre", "periodo", "importe", "dias_atraso", "estado"]],
+            hide_index=True,
+            use_container_width=True,
+        )
+
+
+# =====================================================
+# 9. PADRÓN DE SOCIOS
+# =====================================================
+
+elif pagina == "Socios":
+    st.header("👥 Padrón de socios")
+    st.caption("Consulta y administración de los integrantes del club")
+
+    with st.expander("➕ Registrar nuevo socio"):
+        with st.form("formulario_socio"):
+            nombre_nuevo = st.text_input("Nombre completo")
+            actividad_nueva = st.selectbox("Actividad", ACTIVIDADES)
+            nacimiento_nuevo = st.date_input(
+                "Fecha de nacimiento",
+                value=date(2000, 1, 1),
+                min_value=date(1900, 1, 1),
+                max_value=HOY,
+            )
+            estado_nuevo = st.selectbox("Estado", ["Activo", "Inactivo"])
+            guardar = st.form_submit_button("Guardar socio")
+
+        if guardar:
+            if not nombre_nuevo.strip():
+                st.error("Debés ingresar el nombre del socio.")
+            else:
+                try:
+                    with conectar() as con:
+                        cursor = con.execute(
+                            """
+                            INSERT INTO socios (nombre, actividad, estado, fecha_nacimiento)
+                            VALUES (?, ?, ?, ?)
+                            """,
+                            (
+                                nombre_nuevo.strip(),
+                                actividad_nueva,
+                                estado_nuevo,
+                                nacimiento_nuevo.isoformat(),
+                            ),
+                        )
+                        nuevo_id = cursor.lastrowid
+                        if estado_nuevo == "Activo":
+                            vencimiento = (
+                                HOY.replace(day=1) + timedelta(days=9)
+                            ).isoformat()
+                            con.execute(
+                                """
+                                INSERT OR IGNORE INTO cuotas (socio_id, periodo, importe, vencimiento)
+                                VALUES (?, ?, ?, ?)
+                                """,
+                                (nuevo_id, MES, CUOTA, vencimiento),
+                            )
+
+                    st.success("Socio registrado correctamente.")
+                    st.rerun()
+                except sqlite3.IntegrityError:
+                    st.error("No se pudo registrar el socio.")
+
+    with st.expander("🎂 Actualizar fecha de nacimiento"):
+        if not socios.empty:
+            opciones = dict(
+                zip(
+                    socios["nombre"] + " (ID " + socios["id"].astype(str) + ")",
+                    socios["id"],
+                )
+            )
+            with st.form("formulario_nacimiento"):
+                seleccionado = st.selectbox("Seleccionar socio", list(opciones.keys()))
+                socio_id = int(opciones[seleccionado])
+                fecha_actual = socios.loc[
+                    socios["id"] == socio_id, "fecha_nacimiento"
+                ].iloc[0]
+                fecha_inicial = parsear_fecha(fecha_actual) or date(2000, 1, 1)
+
+                nueva_fecha = st.date_input(
+                    "Fecha de nacimiento",
+                    value=fecha_inicial,
+                    min_value=date(1900, 1, 1),
+                    max_value=HOY,
+                )
+                actualizar = st.form_submit_button("Actualizar fecha")
+
+            if actualizar:
+                with conectar() as con:
+                    con.execute(
+                        "UPDATE socios SET fecha_nacimiento = ? WHERE id = ?",
+                        (nueva_fecha.isoformat(), socio_id),
+                    )
+                st.success("Fecha de nacimiento actualizada.")
+                st.rerun()
+
+    st.divider()
+    st.subheader(f"🎂 Cumpleaños de {MESES_ES[HOY.month]}")
+
+    cumpleanios = obtener_cumpleanios_mes(socios, HOY)
+    if cumpleanios.empty:
+        st.info("No hay cumpleaños registrados para este mes.")
+    else:
+        st.dataframe(
+            cumpleanios[
+                ["nombre", "actividad", "fecha", "edad que cumple"]
+            ],
+            hide_index=True,
+            use_container_width=True,
+        )
+
+    st.divider()
+    st.subheader("Listado de socios")
+
+    busqueda = st.text_input("🔎 Buscar socio por nombre")
+    filtro_actividad = st.selectbox("Filtrar por actividad", ["Todas"] + ACTIVIDADES)
+    filtro_estado = st.selectbox("Filtrar por estado", ["Todos", "Activo", "Inactivo"])
+
+    resultado = socios.copy()
+    if not resultado.empty:
+        if busqueda:
+            resultado = resultado[
+                resultado["nombre"].str.contains(busqueda, case=False, regex=False)
+            ]
+        if filtro_actividad != "Todas":
+            resultado = resultado[resultado["actividad"] == filtro_actividad]
+        if filtro_estado != "Todos":
+            resultado = resultado[resultado["estado"] == filtro_estado]
+
+    st.write(f"Socios encontrados: {len(resultado)}")
+    st.dataframe(
+        resultado[["id", "nombre", "actividad", "estado", "fecha_nacimiento", "edad"]],
+        hide_index=True,
+        use_container_width=True,
+    )
+
+    st.download_button(
+        "📥 Descargar padrón CSV",
+        resultado.to_csv(index=False).encode("utf-8-sig"),
+        file_name="socios_slytherin.csv",
+        mime="text/csv",
+    )
+
+
+# =====================================================
+# 10. CONTROL DE CUOTAS
+# =====================================================
+
+elif pagina == "Cuotas":
+    st.header("💳 Control de cuotas")
+    st.caption("Consulta de pagos, deudas y movimientos")
+
+    col_accion1, col_accion2 = st.columns([2, 1])
+    with col_accion1:
+        estado_filtro = st.selectbox(
+            "Filtrar cuotas",
+            ["Todas", "Vencida", "Pendiente", "Pagada"],
+        )
+    with col_accion2:
+        st.write("")
+        st.write("")
+        if st.button(f"Generar cuotas de {MES}"):
+            venc = (HOY.replace(day=1) + timedelta(days=9)).isoformat()
+            with conectar() as con:
+                generar_cuotas_periodo(con, MES, CUOTA, venc)
+            st.success(f"Cuotas de {MES} verificadas para socios activos.")
+            st.rerun()
+
+    resultado = cuotas.copy()
+    if not resultado.empty and estado_filtro != "Todas":
+        resultado = resultado[resultado["estado"] == estado_filtro]
+
+    st.dataframe(
+        resultado[["nombre", "actividad", "periodo", "importe", "estado", "dias_atraso"]],
+        hide_index=True,
+        use_container_width=True,
+    )
+
+    st.divider()
+    st.subheader("Registrar un pago")
+
+    disponibles = cuotas[cuotas["pendiente"]].copy() if not cuotas.empty else cuotas
+
+    if disponibles.empty:
+        st.success("Todas las cuotas están pagadas.")
+    else:
+        opciones_cuota = {
+            f"{fila['nombre']} · {fila['periodo']} ({dinero(fila['importe'])})": int(
+                fila["id"]
+            )
+            for _, fila in disponibles.iterrows()
+        }
+        with st.form("formulario_pago"):
+            cuota_sel = st.selectbox("Cuota pendiente", list(opciones_cuota.keys()))
+            fecha_pago = st.date_input("Fecha de pago", value=HOY, max_value=HOY)
+            confirmar_pago = st.form_submit_button("Registrar pago")
+
+        if confirmar_pago:
+            cuota_id = opciones_cuota[cuota_sel]
+            importe_cuota = int(
+                disponibles.loc[disponibles["id"] == cuota_id, "importe"].iloc[0]
+            )
+            try:
+                with conectar() as con:
+                    con.execute(
+                        """
+                        INSERT INTO pagos (cuota_id, fecha, importe)
+                        VALUES (?, ?, ?)
+                        """,
+                        (cuota_id, fecha_pago.isoformat(), importe_cuota),
+                    )
+                st.success("Pago registrado correctamente.")
+                st.rerun()
+            except sqlite3.IntegrityError:
+                st.warning("Esta cuota ya tiene un pago registrado.")
+
+    st.divider()
+    st.subheader("Historial de pagos")
+    historial_pagos = obtener_historial_pagos()
+    if historial_pagos.empty:
+        st.info("No hay pagos registrados.")
+    else:
+        st.dataframe(historial_pagos, hide_index=True, use_container_width=True)
+        st.download_button(
+            "📥 Descargar historial CSV",
+            historial_pagos.to_csv(index=False).encode("utf-8-sig"),
+            file_name="pagos_slytherin.csv",
+            mime="text/csv",
+        )
+
+
+# =====================================================
+# 11. ACTIVIDADES
+# =====================================================
+
+elif pagina == "Actividades":
+    st.header("🏆 Actividades deportivas")
+    st.caption("Inscriptos activos, cupos máximos y disponibilidad")
+
+    filas_act = []
+    for act in ACTIVIDADES:
+        cupo_max = CUPOS.get(act, 0)
+        inscriptos = (
+            int((activos["actividad"] == act).sum()) if not activos.empty else 0
+        )
+        disponibles_cupo = max(cupo_max - inscriptos, 0)
+        filas_act.append(
+            {
+                "Actividad": act,
+                "Inscriptos": inscriptos,
+                "Cupo máximo": cupo_max,
+                "Lugares disponibles": disponibles_cupo,
+            }
+        )
+
+    df_act = pd.DataFrame(filas_act)
+    st.dataframe(df_act, hide_index=True, use_container_width=True)
+
+    if not df_act.empty:
+        fig = px.bar(
+            df_act.melt(
+                id_vars="Actividad",
+                value_vars=["Inscriptos", "Lugares disponibles"],
+                var_name="Estado del cupo",
+                value_name="Cantidad",
+            ),
+            x="Actividad",
+            y="Cantidad",
+            color="Estado del cupo",
+            barmode="group",
+        )
+        fig.update_layout(
+            paper_bgcolor="rgba(0,0,0,0)",
+            plot_bgcolor="rgba(0,0,0,0)",
+        )
+        st.plotly_chart(fig, use_container_width=True)
+
+
+# =====================================================
+# 12. REPORTES
+# =====================================================
+
+elif pagina == "Reportes":
+    st.header("📁 Reportes y exportación")
+    st.caption("Descarga consolidada de la información del club")
+
+    historial_pagos = obtener_historial_pagos()
+    excel_bytes = exportar_excel(socios, cuotas, historial_pagos)
+
+    st.download_button(
+        "📊 Descargar reporte completo (Excel .xlsx)",
+        data=excel_bytes,
+        file_name="reporte_club_atletico_slytherin.xlsx",
+        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    )
