@@ -10,14 +10,12 @@ Sistema de gestión administrativa desarrollado con Python y Streamlit para orga
 
 ## 📸 Capturas de pantalla
 
-> Subí tus capturas al repositorio (por ejemplo, en una carpeta `docs/` o `assets/`) y reemplazá las rutas de ejemplo.
-
 * **Resumen general:**
-  `![Resumen general](docs/resumen-general.png)`
+ ![Resumen general](resumen.png)
 * **Distribución de edades:**
-  `![Distribución de edades](docs/distribucion-edades.png)`
+ ![Distribución de edades](edades.png)
 * **Estado de cuotas:**
-  `![Estado de cuotas](docs/estado-cuotas.png)`
+![Estado de cuotas](graficos.png)
 
 ## 🎯 Objetivo del proyecto
 
