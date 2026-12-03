@@ -65,6 +65,7 @@ tablero-club/
 ├── .gitignore
 ├── requirements.txt
 └── README.md
+```
 
 
 ## 👥 Equipo
