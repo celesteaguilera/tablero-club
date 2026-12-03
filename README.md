@@ -67,7 +67,7 @@ tablero-club/
 └── README.md
 
 
-## 👥 Equipo y aportes
+## 👥 Equipo
 
 Proyecto académico realizado en equipo (sin vínculo oficial con clubes reales):
 
