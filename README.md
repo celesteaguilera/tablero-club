@@ -45,7 +45,7 @@ Facilitar el seguimiento administrativo de un club mediante una interfaz visual 
 - Tabla y gráfico de inscriptos, cupos máximos y lugares disponibles por actividad (`Fútbol`, `Voley`, `Quidditch`, `Natación`).
 - Exportación consolidada de socios, cuotas y pagos a Excel (`.xlsx`).
 
-## 🛠️ Tecnologías utilizadas
+##  Tecnologías utilizadas
 
 - **Python** (versión de referencia: Python 3.11+)
 - **Streamlit** — interfaz web interactiva
