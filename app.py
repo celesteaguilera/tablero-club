@@ -511,18 +511,19 @@ hr {
 }
 
 .slytherin-shield {
-    width: 72px;
-    height: 84px;
-    background: #0b0f0c;
-    border: 3px solid #297a4b;
-    border-radius: 8px 8px 24px 24px;
+    width: 84px;
+    height: 98px;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #42b873;
-    font-size: 20px;
-    font-weight: 900;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+    flex-shrink: 0;
+    filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.6));
+}
+
+.slytherin-shield svg {
+    width: 100%;
+    height: 100%;
+    display: block;
 }
 
 .slytherin-banner-box {
@@ -575,7 +576,37 @@ hr {
 st.markdown(
     """
 <div class="slytherin-banner">
-    <div class="slytherin-shield">CAS</div>
+    <div class="slytherin-shield">
+        <svg viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Escudo Club Atlético Slytherin">
+            <defs>
+                <linearGradient id="shieldBg" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#184d30"/>
+                    <stop offset="60%" stop-color="#0d291a"/>
+                    <stop offset="100%" stop-color="#070c09"/>
+                </linearGradient>
+                <linearGradient id="silverRim" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#dce7e0"/>
+                    <stop offset="50%" stop-color="#8fa899"/>
+                    <stop offset="100%" stop-color="#42b873"/>
+                </linearGradient>
+            </defs>
+            <path d="M12,10 L108,10 L108,68 C108,102 82,122 60,132 C38,122 12,102 12,68 Z"
+                  fill="url(#shieldBg)" stroke="url(#silverRim)" stroke-width="5"/>
+            <path d="M19,17 L101,17 L101,67 C101,96 79,114 60,123 C41,114 19,96 19,67 Z"
+                  fill="none" stroke="#2f8554" stroke-width="1.8" opacity="0.85"/>
+            <path d="M76,34 C76,24 46,24 46,36 C46,47 76,46 76,58 C76,70 44,69 44,80 C44,88 56,92 67,89"
+                  fill="none" stroke="#48cf80" stroke-width="7.5" stroke-linecap="round"/>
+            <path d="M76,34 C76,24 46,24 46,36 C46,47 76,46 76,58 C76,70 44,69 44,80 C44,88 56,92 67,89"
+                  fill="none" stroke="#b9f5d0" stroke-width="2" stroke-linecap="round" opacity="0.75"/>
+            <ellipse cx="77" cy="33" rx="7.5" ry="5.5" fill="#48cf80" stroke="#0b1810" stroke-width="1.5"/>
+            <circle cx="79" cy="31.8" r="1.3" fill="#070c09"/>
+            <path d="M84,33 L91,30 M84,33 L91,36" stroke="#e2f7ea" stroke-width="1.5" stroke-linecap="round"/>
+            <text x="60" y="109" text-anchor="middle" fill="#eef7f1"
+                  font-family="Arial, sans-serif" font-size="18" font-weight="900" letter-spacing="2">
+                CAS
+            </text>
+        </svg>
+    </div>
     <div class="slytherin-banner-box">
         <div class="slytherin-banner-title">
             TABLERO ADMINISTRATIVO
